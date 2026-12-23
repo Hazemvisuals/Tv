@@ -120,6 +120,11 @@ footer .c{color:var(--dim);font-size:22px;font-variant-numeric:tabular-nums;dire
 #stage.vB .ph{margin-bottom:6px}
 #stage.vB .next{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
 #stage.vB .next .cd{font-size:48px}#stage.vB .next .nm{font-size:30px;margin-top:4px}#stage.vB .next .x{font-size:24px;margin-top:2px}
+.pscroll{height:135px;overflow:hidden;position:relative}
+.pscroll.roll{-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+.pscroll .pl{height:45px;padding:0;align-items:center}
+.pscroll.roll .ptrack{animation:credits linear infinite;will-change:transform}
+@keyframes credits{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 .pl{display:flex;justify-content:space-between;gap:20px;font-size:26px;padding:3px 0;transition:opacity .9s}
 .pl .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl .u{color:var(--mid);font-size:22px;white-space:nowrap}
@@ -224,7 +229,7 @@ function useRows(rows){ EVENTS = []; rows.forEach(add); built = ""; }
 function fromCSV(text){ const t = csv(text); const h = t.shift().map(x => COLS[clean(x)] || x);
   return t.filter(r => r.some(Boolean)).map(r => Object.fromEntries(h.map((k,i)=>[k, r[i]||""]))); }
 async function refresh(){ try { const r = await fetch(SHEET_CSV + "&t=" + Date.now(), {cache:"no-store"}); if (!r.ok) throw 0;
-    const txt = await r.text(), rows = fromCSV(txt); if (!rows.length || !("name" in rows[0])) throw 0;
+    const txt = await r.text(); if (txt === localStorage.getItem("qsfa-rows") && EVENTS.length) return; const rows = fromCSV(txt); if (!rows.length || !("name" in rows[0])) throw 0;
     localStorage.setItem("qsfa-rows", txt); useRows(rows); tick(); } catch(e){} }
 { const cached = localStorage.getItem("qsfa-rows"); try { useRows(cached ? fromCSV(cached) : JSON.parse(document.getElementById("sheet").textContent)); } catch(e){ useRows(JSON.parse(document.getElementById("sheet").textContent)); } }
 
@@ -266,7 +271,10 @@ function build(){
     draw(); if (groups.length > 1) pinTimer = setInterval(() => { const w = el.querySelector("."+wrapCls); w.style.opacity = 0; setTimeout(() => { g = (g+1)%groups.length; draw(); }, 900); }, PAGE_SECONDS*1000);
   };
   if (VAR==="A") rot(document.getElementById("pinA"), `برامج مستمرة · ${progs0.length} برنامجًا`, 3, card, "cards");
-  if (VAR==="B") rot(document.getElementById("pinB"), "برامج مستمرة اليوم", 3, pline, "plist");
+  if (VAR==="B") { const el = document.getElementById("pinB");
+    if (!progs0.length) el.innerHTML = "";
+    else { const roll = progs0.length > 3, items = progs0.map(pline).join("");
+      el.innerHTML = `<div class="ph"><span>برامج مستمرة اليوم</span><span class="c">${progs0.length}</span></div><div class="pscroll${roll?" roll":""}"><div class="ptrack" style="animation-duration:${progs0.length*3.2}s">${items}${roll?items:""}</div></div>`; } }
   if (VAR==="C") rot(document.getElementById("pinC"), `برامج مستمرة · ${progs0.length} برنامجًا`, 4, card, "cards");
 
   // TODAY
