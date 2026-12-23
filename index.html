@@ -20,9 +20,9 @@
 
 :root{--bg:#111214;--ink:#f4f4f2;--mid:#b9bbc0;--dim:#7d8086;--line:#26282c;--acc:#8a1538;--rose:#d9637f;--sand:#f3d36b;--sky:#7fc3ec}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#000;overflow:hidden}
+html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
 body{font-weight:600;font-family:"Plex Arabic","IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
-#stage{position:absolute;width:1920px;height:1080px;left:50%;top:50%;transform-origin:center;background:radial-gradient(120% 90% at 85% 0%,#1a1b1e 0%,var(--bg) 55%);display:grid;grid-template-rows:170px 1fr 110px;padding:0 96px;overflow:hidden}
+#stage{position:fixed;width:1920px;height:1080px;left:50%;top:50%;transform-origin:center;background:radial-gradient(120% 90% at 85% 0%,#1a1b1e 0%,var(--bg) 55%);display:grid;grid-template-rows:170px 1fr 110px;padding:0 96px;overflow:hidden}
 /* header */
 header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:36px}
@@ -362,7 +362,8 @@ if (document.fonts) document.fonts.ready.then(() => { built = ""; tick(); });
 async function wake(){ try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch(e){} try { document.getElementById("wake").play().catch(()=>{}); } catch(e){} }
 wake(); document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
 const fs = () => { try { document.documentElement.requestFullscreen?.().catch(()=>{}); } catch(e){} wake(); };
-addEventListener("keydown", e => { if (e.key === "Enter") fs(); }); addEventListener("click", fs);
+addEventListener("keydown", e => { if (e.key === "Enter") fs(); if (/^Arrow/.test(e.key)) { e.preventDefault(); scrollTo(0,0); } });
+addEventListener("scroll", () => { if (scrollX || scrollY) scrollTo(0,0); }); addEventListener("click", fs);
 setTimeout(() => { try { location.reload(); } catch(e){} }, 6*3600*1000);
 }
 </script>
