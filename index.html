@@ -78,7 +78,7 @@ main{display:grid;grid-template-columns:800px 1fr;gap:64px;min-height:0;padding:
 .sep{margin:0 12px;color:#55575c}
 .st{display:inline-flex;align-items:center;gap:9px;font-size:21px;white-space:nowrap;color:var(--c)}
 .st i{width:12px;height:12px;border-radius:50%;background:var(--c);display:block;flex:none}
-.st.s0{--c:#7a7d83}.st.s1{--c:#7fc3ec}.st.s2{--c:#f3d36b}.st.s3{--c:#d9637f}
+.st.s4{--c:#7fd6a8}.st.s5{--c:#cfd2d6}.st.s6{--c:#c3a7e6}.row.done{opacity:.55}.st.s0{--c:#7a7d83}.st.s1{--c:#7fc3ec}.st.s2{--c:#f3d36b}.st.s3{--c:#d9637f}
 .row.cx .rn{text-decoration:line-through;text-decoration-color:#d9637f;color:#8b8d92}
 .row.S1,.row.S2,.row.S3{gap:20px}
 .row.S1{grid-template-columns:185px minmax(0,1fr) 165px 190px}
@@ -242,10 +242,10 @@ function parseWhen(raw, year){
 }
 let built = "";
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/18UVAVhZ7vTkfbLMv9e3tvVzcTFIWJDP9jSVDZeQV3VE/gviz/tq?tqx=out:csv&gid=0", REFRESH_SECONDS = 60;
-const STCODE = {"جاهز":1,"قيد التحضير":2,"ملغي":3};
+const STCODE = {"لم يُحدد":0,"لم يحدد":0,"جاهز":1,"قيد التحضير":2,"ملغي":3,"ملغى":3,"قيد التنفيذ":4,"مكتمل":5,"منتهي":5};
 let EVENTS = [];
 const add = (r) => { const segs = parseWhen(r.when, +r.year || BASE_YEAR); if (!segs.length) return;
-  EVENTS.push({...r, name: clean(r.name), place: clean(r.place), st: STCODE[clean(r.status)] || 0, segs, program: Math.max(...segs.map(s=>s[1]-s[0]+1)) >= PROGRAM_DAYS}); };
+  EVENTS.push({...r, name: clean(r.name), place: clean(r.place), st: clean(r.status) ? (STCODE[clean(r.status)] ?? 6) : 0, stl: clean(r.status) || "لم يُحدد", segs, program: Math.max(...segs.map(s=>s[1]-s[0]+1)) >= PROGRAM_DAYS}); };
 function csv(text){ const out=[]; let row=[], f="", q=false;
   for (let i=0;i<text.length;i++){ const c=text[i];
     if (q){ if (c=='"'){ if (text[i+1]=='"'){ f+='"'; i++; } else q=false; } else f+=c; }
@@ -293,7 +293,7 @@ function build(){
   const PMAX = 4, off = allP.length > PMAX ? (MIN*PMAX) % allP.length : 0, progs = allP.length > PMAX ? [...allP, ...allP].slice(off, off+PMAX) : allP;
   const fut = EVENTS.filter(e=>!e.program).flatMap(e => e.segs.filter(s=>s[0]>T).map(s=>({e,s}))).sort((a,b)=>a.s[0]-b.s[0]);
   const items = [...today.map(e=>({k:"t", e, n:T})), ...progs.map(e=>({k:"p", e, n:T, end:e.segs.find(s=>s[1]>=T)[1]})), ...fut.map(x=>({k:"u", e:x.e, n:x.s[0]}))];
-  const stH = e => { const c = e.st||0; return `<div class="st s${c}"><i></i>${["لم يُحدد","جاهز","قيد التحضير","ملغي"][c]}</div>`; };
+  const stH = e => `<div class="st s${e.st||0}"><i></i>${esc(e.stl||"لم يُحدد")}</div>`;
   const dateH = (it, show) => {
     if (it.k==="p") return `<div class="rd inf"><span class="d">∞</span><span class="w">حتى ${esc(fmt(it.end))}</span></div>`;
     if (!show) return `<div class="rd"></div>`;
